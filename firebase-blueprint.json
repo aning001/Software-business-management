@@ -1,0 +1,295 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "Admin User",
+      "description": "Single business administrator authorized to access the Tripurari Travels ERP.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "role": { "type": "string", "enum": ["admin"] },
+        "lastLoginAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "createdAt", "updatedAt"]
+    },
+    "BusinessSettings": {
+      "title": "Business Settings",
+      "description": "Global company profile, invoice configuration, and sequential ID counters.",
+      "type": "object",
+      "properties": {
+        "businessName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "tagline": { "type": "string", "maxLength": 160 },
+        "logoUrl": { "type": "string", "maxLength": 500 },
+        "address": { "type": "string", "maxLength": 400 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "email": { "type": "string", "maxLength": 160 },
+        "gstNumber": { "type": "string", "maxLength": 40 },
+        "currency": { "type": "string", "enum": ["INR"] },
+        "dateFormat": { "type": "string", "enum": ["DD-MM-YYYY"] },
+        "financialYear": { "type": "string", "maxLength": 20 },
+        "invoicePrefix": { "type": "string", "maxLength": 20 },
+        "invoiceFooter": { "type": "string", "maxLength": 400 },
+        "bankDetails": { "type": "string", "maxLength": 400 },
+        "demoDataLoaded": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["businessName", "currency", "dateFormat", "updatedAt"]
+    },
+    "Vehicle": {
+      "title": "Vehicle",
+      "description": "A commercial fleet vehicle owned or operated by Tripurari Travels.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "vehicleCode": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "regNumber": { "type": "string", "minLength": 2, "maxLength": 32 },
+        "model": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "category": { "type": "string", "enum": ["Sedan", "SUV", "Hatchback", "Tempo Traveller", "Bus", "MUV", "Commercial", "Other"] },
+        "fuelType": { "type": "string", "enum": ["CNG", "Petrol", "Diesel", "CNG + Petrol", "Electric", "Hybrid"] },
+        "regDate": { "type": "string", "maxLength": 20 },
+        "insuranceExpiry": { "type": "string", "maxLength": 20 },
+        "fitnessExpiry": { "type": "string", "maxLength": 20 },
+        "permitExpiry": { "type": "string", "maxLength": 20 },
+        "currentDriverId": { "type": "string", "maxLength": 128 },
+        "currentDriverName": { "type": "string", "maxLength": 120 },
+        "status": { "type": "string", "enum": ["active", "inactive", "maintenance"] },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "isDemo": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "vehicleCode", "regNumber", "model", "category", "fuelType", "status", "isDemo", "createdAt", "updatedAt"]
+    },
+    "Driver": {
+      "title": "Driver",
+      "description": "A driver employed by Tripurari Travels.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "driverCode": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "fullName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "mobile": { "type": "string", "minLength": 5, "maxLength": 20 },
+        "address": { "type": "string", "maxLength": 400 },
+        "licenseNumber": { "type": "string", "maxLength": 40 },
+        "licenseExpiry": { "type": "string", "maxLength": 20 },
+        "joiningDate": { "type": "string", "maxLength": 20 },
+        "assignedVehicleId": { "type": "string", "maxLength": 128 },
+        "assignedVehicleReg": { "type": "string", "maxLength": 32 },
+        "monthlySalary": { "type": "number" },
+        "status": { "type": "string", "enum": ["active", "inactive", "on_leave"] },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "isDemo": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "driverCode", "fullName", "mobile", "status", "isDemo", "createdAt", "updatedAt"]
+    },
+    "AssignmentHistory": {
+      "title": "Vehicle Driver Assignment History",
+      "description": "Historical log of vehicle-to-driver assignments.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "vehicleId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "vehicleReg": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "driverId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "driverName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "assignedFrom": { "type": "string", "minLength": 1, "maxLength": 20 },
+        "assignedTo": { "type": "string", "maxLength": 20 },
+        "notes": { "type": "string", "maxLength": 500 },
+        "isDemo": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "vehicleId", "vehicleReg", "driverId", "driverName", "assignedFrom", "isDemo", "createdAt", "updatedAt"]
+    },
+    "Customer": {
+      "title": "Customer",
+      "description": "An individual or corporate customer booking trips.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerCode": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "mobile": { "type": "string", "minLength": 5, "maxLength": 20 },
+        "address": { "type": "string", "maxLength": 400 },
+        "businessName": { "type": "string", "maxLength": 160 },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "isDemo": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "customerCode", "name", "mobile", "isDemo", "createdAt", "updatedAt"]
+    },
+    "Trip": {
+      "title": "Trip",
+      "description": "A recorded booking or completed journey with historical vehicle, driver, and customer snapshot.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tripCode": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "tripDate": { "type": "string", "minLength": 10, "maxLength": 20 },
+        "customerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "customerName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "customerMobile": { "type": "string", "maxLength": 20 },
+        "vehicleId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "vehicleReg": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "driverId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "driverName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "pickupLocation": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "destinationLocation": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "startOdometer": { "type": "number" },
+        "endOdometer": { "type": "number" },
+        "totalKm": { "type": "number" },
+        "agreedAmount": { "type": "number" },
+        "additionalCharges": { "type": "number" },
+        "discount": { "type": "number" },
+        "finalAmount": { "type": "number" },
+        "totalPaid": { "type": "number" },
+        "remainingBalance": { "type": "number" },
+        "paymentStatus": { "type": "string", "enum": ["paid", "partial", "unpaid"] },
+        "status": { "type": "string", "enum": ["completed", "ongoing", "cancelled"] },
+        "cancelReason": { "type": "string", "maxLength": 400 },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "isDemo": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "tripCode", "tripDate", "customerId", "customerName", "vehicleId", "vehicleReg", "driverId", "driverName", "pickupLocation", "destinationLocation", "startOdometer", "endOdometer", "totalKm", "agreedAmount", "additionalCharges", "discount", "finalAmount", "totalPaid", "remainingBalance", "paymentStatus", "status", "isDemo", "createdAt", "updatedAt"]
+    },
+    "Payment": {
+      "title": "Payment",
+      "description": "A payment received from a customer linked to a specific trip.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "paymentCode": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "tripId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "tripCode": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "customerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "customerName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "paymentDate": { "type": "string", "minLength": 10, "maxLength": 20 },
+        "amount": { "type": "number" },
+        "paymentMethod": { "type": "string", "enum": ["Cash", "UPI", "Bank Transfer", "Card", "Other"] },
+        "transactionRef": { "type": "string", "maxLength": 120 },
+        "idempotencyKey": { "type": "string", "maxLength": 128 },
+        "notes": { "type": "string", "maxLength": 500 },
+        "isDemo": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "paymentCode", "tripId", "tripCode", "customerId", "customerName", "paymentDate", "amount", "paymentMethod", "isDemo", "createdAt", "updatedAt"]
+    },
+    "Expense": {
+      "title": "Expense",
+      "description": "Vehicle fuel, maintenance, other vehicle expense, or general business expense.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "expenseCode": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "expenseDate": { "type": "string", "minLength": 10, "maxLength": 20 },
+        "scope": { "type": "string", "enum": ["vehicle", "business"] },
+        "vehicleId": { "type": "string", "maxLength": 128 },
+        "vehicleReg": { "type": "string", "maxLength": 32 },
+        "category": { "type": "string", "enum": ["fuel", "maintenance", "other", "business"] },
+        "subCategory": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 300 },
+        "fuelQuantity": { "type": "number" },
+        "unitPrice": { "type": "number" },
+        "totalAmount": { "type": "number" },
+        "paymentMethod": { "type": "string", "enum": ["Cash", "UPI", "Bank Transfer", "Card", "Other"] },
+        "vendorName": { "type": "string", "maxLength": 120 },
+        "receiptRef": { "type": "string", "maxLength": 120 },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "isDemo": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "expenseCode", "expenseDate", "scope", "category", "subCategory", "totalAmount", "paymentMethod", "isDemo", "createdAt", "updatedAt"]
+    },
+    "DutyRecord": {
+      "title": "Driver Duty Record",
+      "description": "Manual driver attendance/duty record for days without a recorded trip or corrections.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "driverId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "driverName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "vehicleId": { "type": "string", "maxLength": 128 },
+        "vehicleReg": { "type": "string", "maxLength": 32 },
+        "dutyDate": { "type": "string", "minLength": 10, "maxLength": 20 },
+        "status": { "type": "string", "enum": ["present", "absent", "half_day"] },
+        "notes": { "type": "string", "maxLength": 500 },
+        "isDemo": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "driverId", "driverName", "dutyDate", "status", "isDemo", "createdAt", "updatedAt"]
+    },
+    "AuditLog": {
+      "title": "Audit Log",
+      "description": "Immutable financial and operational audit history entry.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "entityType": { "type": "string", "enum": ["vehicle", "driver", "customer", "trip", "payment", "expense", "duty", "settings", "demo", "backup"] },
+        "entityId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "action": { "type": "string", "enum": ["create", "update", "cancel", "delete", "restore"] },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "amount": { "type": "number" },
+        "performedBy": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "entityType", "entityId", "action", "summary", "performedBy", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized admin user record."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/BusinessSettings" },
+      "description": "Business settings document (doc id: business)."
+    },
+    "/vehicles/{vehicleId}": {
+      "schema": { "$ref": "#/entities/Vehicle" },
+      "description": "Fleet vehicle inventory."
+    },
+    "/drivers/{driverId}": {
+      "schema": { "$ref": "#/entities/Driver" },
+      "description": "Driver directory and assigned vehicle reference."
+    },
+    "/assignments/{assignmentId}": {
+      "schema": { "$ref": "#/entities/AssignmentHistory" },
+      "description": "Vehicle driver assignment timeline."
+    },
+    "/customers/{customerId}": {
+      "schema": { "$ref": "#/entities/Customer" },
+      "description": "Customer directory (contains PII, admin-only)."
+    },
+    "/trips/{tripId}": {
+      "schema": { "$ref": "#/entities/Trip" },
+      "description": "Trip bookings and completed journeys."
+    },
+    "/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/Payment" },
+      "description": "Customer trip payments with duplicate protection."
+    },
+    "/expenses/{expenseId}": {
+      "schema": { "$ref": "#/entities/Expense" },
+      "description": "Vehicle and business expenses."
+    },
+    "/dutyRecords/{dutyId}": {
+      "schema": { "$ref": "#/entities/DutyRecord" },
+      "description": "Manual driver duty records."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Append-only audit trail for financial changes."
+    }
+  }
+}

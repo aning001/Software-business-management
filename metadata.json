@@ -1,0 +1,6 @@
+{
+  "name": "Tripurari Travels ERP",
+  "description": "Fleet Management, Transport Operations, and Financial Accounting ERP for Tripurari Travels.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
