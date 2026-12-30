@@ -265,8 +265,9 @@ function AppContent() {
         }
       }
 
+      let tokenDiag = '';
       try {
-        const tokenRes = await u.getIdTokenResult();
+        const tokenRes = await u.getIdTokenResult(true);
         if (tokenRes.signInProvider === 'google.com') {
           isGoogleSignIn = true;
         }
@@ -285,6 +286,7 @@ function AppContent() {
         if (tokenRes.claims.email_verified === true || isGoogleSignIn) {
           verified = true;
         }
+        tokenDiag = `provider=${fbClaim?.sign_in_provider || tokenRes.signInProvider || 'none'}, tokenEmail=${Boolean(tokenRes.claims.email)}, idEmail=${Array.isArray(fbClaim?.identities?.email)}, verified=${Boolean(tokenRes.claims.email_verified)}`;
       } catch (tokErr) {
         console.warn('Could not read ID token claims:', tokErr);
         if (isGoogleSignIn) {
@@ -320,7 +322,7 @@ function AppContent() {
               // keep raw
             }
             setAuthError(
-              `Firestore check failed (${detail}). Please sign out, check Firebase Auth → Settings → User account linking ("Link accounts that use the same email"), and sign in again with enterprisessaradha779@gmail.com.`,
+              `Firestore check failed (${detail}). [${tokenDiag}] Please sign out and sign in again with enterprisessaradha779@gmail.com.`,
             );
           }
         }
