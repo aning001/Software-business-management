@@ -282,20 +282,40 @@ function AppContent() {
         (allowed) => allowed.toLowerCase() === emailLower,
       );
 
-      if (email && verified && isAllowedEmail) {
-        try {
-          await ensureAdminDoc(u.uid, email, u.displayName || 'Administrator');
-          setIsAuthorizedAdmin(true);
-        } catch (err) {
-          console.error('Admin verification failed:', err);
+      if (email && isAllowedEmail) {
+        if (!verified) {
+          clearGoogleAccessToken();
           setIsAuthorizedAdmin(false);
-          setAuthError(
-            'Could not verify administrator permissions with Firestore. Make sure Firebase Auth → Settings → User account linking is set to "Link accounts that use the same email", then sign out and sign in again.',
-          );
+          setAuthError('Your Google email is not marked as verified by Firebase Auth.');
+        } else {
+          try {
+            await ensureAdminDoc(u.uid, email, u.displayName || 'Administrator');
+            setIsAuthorizedAdmin(true);
+          } catch (err) {
+            console.error('Admin verification failed:', err);
+            clearGoogleAccessToken();
+            setIsAuthorizedAdmin(false);
+            const raw = err instanceof Error ? err.message : 'Unknown Firestore error';
+            let detail = raw;
+            try {
+              const parsed = JSON.parse(raw) as { error?: string };
+              if (parsed.error) detail = parsed.error;
+            } catch {
+              // keep raw
+            }
+            setAuthError(
+              `Firestore check failed (${detail}). Please confirm Firebase Auth → Settings → User account linking is set to "Link accounts that use the same email", and that this Google account email matches enterprisessaradha779@gmail.com.`,
+            );
+          }
         }
       } else {
         clearGoogleAccessToken();
         setIsAuthorizedAdmin(false);
+        if (!email) {
+          setAuthError(
+            'Google did not return an email address to Firebase. Please enable "Link accounts that use the same email" in Firebase Auth → Settings → User account linking, then sign out and sign in again.',
+          );
+        }
       }
       setAuthReady(true);
     });
