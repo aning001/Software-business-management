@@ -255,6 +255,7 @@ function AppContent() {
 
       let email = u.email || '';
       let verified = u.emailVerified;
+      let isGoogleSignIn = u.providerData.some((p) => p.providerId === 'google.com');
 
       if (!email) {
         const googleProfile =
@@ -266,14 +267,29 @@ function AppContent() {
 
       try {
         const tokenRes = await u.getIdTokenResult();
+        if (tokenRes.signInProvider === 'google.com') {
+          isGoogleSignIn = true;
+        }
         if (!email && typeof tokenRes.claims.email === 'string') {
           email = tokenRes.claims.email;
         }
-        if (tokenRes.claims.email_verified === true) {
+        const fbClaim = tokenRes.claims.firebase as
+          | { identities?: { email?: string[] }; sign_in_provider?: string }
+          | undefined;
+        if (fbClaim?.sign_in_provider === 'google.com') {
+          isGoogleSignIn = true;
+        }
+        if (!email && Array.isArray(fbClaim?.identities?.email) && fbClaim.identities.email[0]) {
+          email = fbClaim.identities.email[0];
+        }
+        if (tokenRes.claims.email_verified === true || isGoogleSignIn) {
           verified = true;
         }
       } catch (tokErr) {
         console.warn('Could not read ID token claims:', tokErr);
+        if (isGoogleSignIn) {
+          verified = true;
+        }
       }
 
       setResolvedEmail(email);
@@ -304,7 +320,7 @@ function AppContent() {
               // keep raw
             }
             setAuthError(
-              `Firestore check failed (${detail}). Please confirm Firebase Auth → Settings → User account linking is set to "Link accounts that use the same email", and that this Google account email matches enterprisessaradha779@gmail.com.`,
+              `Firestore check failed (${detail}). Please sign out, check Firebase Auth → Settings → User account linking ("Link accounts that use the same email"), and sign in again with enterprisessaradha779@gmail.com.`,
             );
           }
         }
