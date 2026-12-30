@@ -16,6 +16,8 @@ export const GOOGLE_WORKSPACE_SCOPES = [
 ] as const;
 
 export const googleProvider = new GoogleAuthProvider();
+googleProvider.addScope('email');
+googleProvider.addScope('profile');
 GOOGLE_WORKSPACE_SCOPES.forEach((scope) => googleProvider.addScope(scope));
 googleProvider.setCustomParameters({ prompt: 'select_account' });
 

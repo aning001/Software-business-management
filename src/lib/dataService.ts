@@ -34,7 +34,7 @@ export const DEFAULT_BUSINESS_SETTINGS: BusinessSettings = {
   logoUrl: '/src/assets/images/tripurari_logo_1798429832437.jpg',
   address: 'Main Depot & Office, India',
   phone: '',
-  email: 'jhaashish054@gmail.com',
+  email: 'enterprisessaradha779@gmail.com',
   gstNumber: '',
   currency: 'INR',
   dateFormat: 'DD-MM-YYYY',

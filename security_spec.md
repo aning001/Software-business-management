@@ -1,7 +1,7 @@
 # Tripurari Travels ERP — Security Specification (Phase 0 TDD)
 
 ## 1. Data Invariants
-1. Single-admin zero-trust boundary: Only the verified bootstrapped admin email (`jhaashish054@gmail.com` with `email_verified == true`) or a UID registered in `/admins/{uid}` may read or write any business record.
+1. Single-admin zero-trust boundary: Only the verified admin email (`enterprisessaradha779@gmail.com` with `email_verified == true`) may read or write any business record.
 2. Strict schema validation on every create and update: Unknown ("shadow") fields are rejected via `hasOnly()`.
 3. Financial non-negativity: `agreedAmount >= 0`, `additionalCharges >= 0`, `discount >= 0`, `finalAmount >= 0`, `totalPaid >= 0`, `payment.amount > 0`, `expense.totalAmount >= 0`.
 4. Odometer integrity: `startOdometer >= 0`, `endOdometer >= startOdometer`, `totalKm == endOdometer - startOdometer`.

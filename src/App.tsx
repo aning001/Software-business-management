@@ -109,6 +109,7 @@ function AppContent() {
 
   const [authReady, setAuthReady] = useState(false);
   const [user, setUser] = useState<User | null>(null);
+  const [resolvedEmail, setResolvedEmail] = useState<string>('');
   const [authLoading, setAuthLoading] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const [isAuthorizedAdmin, setIsAuthorizedAdmin] = useState(false);
@@ -239,23 +240,58 @@ function AppContent() {
     setPendingEntityId(null);
   }, []);
 
-  // Auth listener
+  // Auth listener (resolves email from user.email, providerData, or ID token claims)
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, async (u) => {
       setUser(u);
       setAuthError(null);
-      const emailLower = (u?.email || '').toLowerCase();
+      if (!u) {
+        setResolvedEmail('');
+        clearGoogleAccessToken();
+        setIsAuthorizedAdmin(false);
+        setAuthReady(true);
+        return;
+      }
+
+      let email = u.email || '';
+      let verified = u.emailVerified;
+
+      if (!email) {
+        const googleProfile =
+          u.providerData.find((p) => p.providerId === 'google.com') || u.providerData[0];
+        if (googleProfile?.email) {
+          email = googleProfile.email;
+        }
+      }
+
+      try {
+        const tokenRes = await u.getIdTokenResult();
+        if (!email && typeof tokenRes.claims.email === 'string') {
+          email = tokenRes.claims.email;
+        }
+        if (tokenRes.claims.email_verified === true) {
+          verified = true;
+        }
+      } catch (tokErr) {
+        console.warn('Could not read ID token claims:', tokErr);
+      }
+
+      setResolvedEmail(email);
+      const emailLower = email.toLowerCase();
       const isAllowedEmail = AUTHORIZED_ADMIN_EMAILS.some(
         (allowed) => allowed.toLowerCase() === emailLower,
       );
-      if (u && u.email && u.emailVerified && isAllowedEmail) {
+
+      if (email && verified && isAllowedEmail) {
         try {
-          await ensureAdminDoc(u.uid, u.email, u.displayName || 'Administrator');
+          await ensureAdminDoc(u.uid, email, u.displayName || 'Administrator');
           setIsAuthorizedAdmin(true);
         } catch (err) {
           console.error('Admin verification failed:', err);
           setIsAuthorizedAdmin(false);
-          setAuthError('Could not verify administrator permissions.');
+          setAuthError(
+            'Could not verify administrator permissions with Firestore. Make sure Firebase Auth → Settings → User account linking is set to "Link accounts that use the same email", then sign out and sign in again.',
+          );
         }
       } else {
         clearGoogleAccessToken();
@@ -323,6 +359,16 @@ function AppContent() {
     }
   }, [authReady, isAuthorizedAdmin]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const formatAuthError = (err: unknown): string => {
+    const code = (err as { code?: string })?.code || '';
+    const msg = err instanceof Error ? err.message : 'Google sign-in failed.';
+    if (code === 'auth/unauthorized-domain' || msg.includes('unauthorized-domain')) {
+      const host = typeof window !== 'undefined' ? window.location.hostname : 'localhost';
+      return `Domain "${host}" is not authorized in Firebase Authentication. Add "${host}" in Firebase Console → Authentication → Settings → Authorized domains, then retry.`;
+    }
+    return msg;
+  };
+
   const handleSignIn = async () => {
     setAuthLoading(true);
     setAuthError(null);
@@ -333,7 +379,7 @@ function AppContent() {
         setGoogleAccessToken(cred.accessToken);
       }
     } catch (err) {
-      setAuthError(err instanceof Error ? err.message : 'Google sign-in failed.');
+      setAuthError(formatAuthError(err));
     } finally {
       setAuthLoading(false);
     }
@@ -352,7 +398,7 @@ function AppContent() {
       notify('Google Drive, Docs & Sheets connected.');
       return token;
     } catch (err) {
-      notify(err instanceof Error ? err.message : 'Google connection cancelled.', 'error');
+      notify(formatAuthError(err), 'error');
       return null;
     } finally {
       setGoogleConnecting(false);
@@ -547,7 +593,9 @@ function AppContent() {
       <LoginScreen
         loading={authLoading}
         error={authError}
-        unauthorizedEmail={user && !isAuthorizedAdmin ? (user.email || 'Unknown Account') : null}
+        unauthorizedEmail={
+          user && !isAuthorizedAdmin ? (resolvedEmail || user.email || 'Unknown Account') : null
+        }
         onSignIn={handleSignIn}
         onSignOut={handleSignOut}
       />
@@ -600,7 +648,7 @@ function AppContent() {
           <p className="text-xs font-medium text-slate-900 dark:text-slate-100 truncate">
             {user.displayName || 'Administrator'}
           </p>
-          <p className="text-[11px] text-slate-500 truncate">{user.email}</p>
+          <p className="text-[11px] text-slate-500 truncate">{resolvedEmail || user.email}</p>
         </div>
         <button
           onClick={handleSignOut}
@@ -878,7 +926,7 @@ function AppContent() {
           {section === 'settings' && (
             <SettingsView
               data={data}
-              adminEmail={user.email || ''}
+              adminEmail={resolvedEmail || user.email || ''}
               adminName={user.displayName || 'Administrator'}
               onRefresh={() => refreshData(false)}
               notify={notify}

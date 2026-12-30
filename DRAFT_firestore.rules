@@ -19,17 +19,12 @@ service cloud.firestore {
 
     function isBootstrappedAdmin() {
       return isSignedIn()
-        && request.auth.token.email in ['jhaashish054@gmail.com', 'enterprisessaradha779@gmail.com']
+        && request.auth.token.email == 'enterprisessaradha779@gmail.com'
         && request.auth.token.email_verified == true;
     }
 
     function isAdmin() {
-      return isSignedIn()
-        && request.auth.token.email_verified == true
-        && (
-          request.auth.token.email in ['jhaashish054@gmail.com', 'enterprisessaradha779@gmail.com']
-          || exists(/databases/$(database)/documents/admins/$(request.auth.uid))
-        );
+      return isBootstrappedAdmin();
     }
 
     function optStr(data, key, maxLen) {

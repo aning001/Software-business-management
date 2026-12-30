@@ -80,9 +80,8 @@ export const EXPENSE_SUBCATEGORIES: Record<ExpenseCategory, string[]> = {
 
 export const BRAND_LOGO_PATH = '/src/assets/images/tripurari_logo_1798429832437.jpg';
 export const LOGIN_BANNER_PATH = '/src/assets/images/login_fleet_banner_1798429832410.jpg';
-export const BOOTSTRAPPED_ADMIN_EMAIL = 'jhaashish054@gmail.com';
+export const BOOTSTRAPPED_ADMIN_EMAIL = 'enterprisessaradha779@gmail.com';
 export const AUTHORIZED_ADMIN_EMAILS: readonly string[] = [
-  'jhaashish054@gmail.com',
   'enterprisessaradha779@gmail.com',
 ];
 
